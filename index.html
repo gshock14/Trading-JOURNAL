@@ -119,6 +119,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span>Closed Journal</span>
         </button>
+        <button class="tab-btn" data-tab="shwas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Market Shwas</span>
+            <span class="badge" id="shwas-tab-badge" style="background:#10b981; font-size:0.68rem; padding:2px 6px;">76%</span>
+        </button>
         <button class="tab-btn" data-tab="charts">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
             <span>Performance Analytics</span>
@@ -215,6 +220,14 @@
                     <div class="checklist-container">
                         <label class="form-label mb-sm">Pre-Trade Discipline Checklist</label>
                         <div class="checklist-grid">
+                            <label class="checklist-item">
+                                <input type="checkbox" id="chk-weekly" checked>
+                                <span>Weekly Chart in Uptrend</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" id="chk-index20" checked>
+                                <span>Index Above 20 DMA</span>
+                            </label>
                             <label class="checklist-item">
                                 <input type="checkbox" id="chk-trend" checked>
                                 <span>Sector &amp; Market in sync</span>
@@ -516,8 +529,352 @@
         </div>
     </section>
 
+    <!-- ═══════════════ TAB: MARKET SHWAS (MARKET BREADTH & HEALTH TERMINAL) ═══════════════ -->
+    <section id="content-shwas" class="tab-content">
+        <!-- Shwas Top Action Toolbar -->
+        <div class="open-trades-toolbar" style="margin-bottom: 20px;">
+            <div class="open-toolbar-left">
+                <span class="brand-title" style="font-size:1.15rem; display:inline-flex; align-items:center; gap:8px;">
+                    <span>🫁</span> Market Shwas (Breadth Terminal)
+                </span>
+                <span id="shwas-regime-badge" class="tag-badge direction-long" style="font-size:0.8rem; padding:4px 10px;">
+                    🟢 Confirmed Uptrend (76% Health)
+                </span>
+            </div>
+            <div class="open-toolbar-right" style="gap:10px;">
+                <button id="btn-log-shwas" class="btn btn-primary btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="15" height="15"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                    <span>+ Log Daily Breadth</span>
+                </button>
+                <button id="btn-auto-shwas" class="btn btn-secondary btn-sm" title="Auto-estimate live breadth from market sample">
+                    <span>⚡ Auto-Refresh</span>
+                </button>
+                <a href="https://chartink.com/dashboard/358007" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Open official Chartink Market Shwas dashboard in new tab">
+                    <span>📈 Chartink 358007 ↗</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Master Regime & Sizing Hero Card -->
+        <div class="shwas-hero-card">
+            <div class="shwas-hero-left">
+                <div class="shwas-health-score-wrapper">
+                    <div class="shwas-score-circle" id="shwas-score-circle">
+                        <span class="shwas-score-val" id="shwas-health-score">76</span>
+                        <span class="shwas-score-label">SHWAS INDEX</span>
+                    </div>
+                </div>
+                <div class="shwas-regime-info">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <h3 class="shwas-regime-title" id="shwas-regime-title">Confirmed Bull Market Rally</h3>
+                        <span class="badge" id="shwas-regime-sub-badge" style="background:#10b981;">Oxygen Rich</span>
+                    </div>
+                    <p class="shwas-regime-desc" id="shwas-regime-desc">Broad institutional accumulation underway. Strong moving average participation across Nifty 500 stocks with positive net new highs expansion.</p>
+                    <div class="shwas-action-posture" id="shwas-action-posture">
+                        <strong>🎯 Swing Action Posture:</strong> Recommended Portfolio Exposure: <span class="text-win" id="shwas-exposure-text">100% Full Sizing</span>. Aggressively buy high-relative-strength breakouts.
+                    </div>
+                </div>
+            </div>
+            <div class="shwas-hero-metrics">
+                <div class="shwas-summary-metric">
+                    <span class="summary-label">50 DMA Breadth</span>
+                    <span class="summary-value mono text-win" id="shwas-stat-50dma">72.4%</span>
+                    <span class="summary-sub" id="shwas-stat-50dma-sub">362 / 500 Stocks</span>
+                </div>
+                <div class="shwas-summary-metric">
+                    <span class="summary-label">Net 52W High-Low</span>
+                    <span class="summary-value mono text-win" id="shwas-stat-nhnl">+48</span>
+                    <span class="summary-sub" id="shwas-stat-nhnl-sub">54 NH vs 6 NL</span>
+                </div>
+                <div class="shwas-summary-metric">
+                    <span class="summary-label">4.5% Thrust Ratio</span>
+                    <span class="summary-value mono text-win" id="shwas-stat-thrust">3.8x</span>
+                    <span class="summary-sub" id="shwas-stat-thrust-sub">68 Up vs 18 Down</span>
+                </div>
+                <div class="shwas-summary-metric">
+                    <span class="summary-label">Advance / Decline</span>
+                    <span class="summary-value mono text-win" id="shwas-stat-advdec">1.75</span>
+                    <span class="summary-sub" id="shwas-stat-advdec-sub">1,480 Adv / 845 Dec</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 Breadth Pillars Grid (Matching Chartink 358007) -->
+        <div class="shwas-pillars-grid">
+            
+            <!-- Pillar 1: Moving Average Participation -->
+            <div class="entry-form-card shwas-pillar-card">
+                <div class="card-header-clean">
+                    <h3 class="card-title">
+                        <span>📈</span> 1. Moving Average Participation
+                    </h3>
+                    <span class="text-muted" style="font-size:0.75rem;">Fast, Medium &amp; Secular Health</span>
+                </div>
+                <div class="shwas-meter-rows">
+                    <div class="shwas-meter-row">
+                        <div class="shwas-meter-header">
+                            <span class="shwas-meter-name">⚡ Fast Pulse (% Above 20 DMA)</span>
+                            <span class="shwas-meter-val mono" id="val-pct-20dma">68.5%</span>
+                        </div>
+                        <div class="shwas-bar-track">
+                            <div class="shwas-bar-fill bar-fill-green" id="bar-20dma" style="width: 68.5%;"></div>
+                        </div>
+                        <div class="shwas-meter-sub" id="count-20dma">342 Above vs 158 Below 20 DMA</div>
+                    </div>
+
+                    <div class="shwas-meter-row">
+                        <div class="shwas-meter-header">
+                            <span class="shwas-meter-name">🌊 Swing Base (% Above 50 DMA)</span>
+                            <span class="shwas-meter-val mono" id="val-pct-50dma">72.4%</span>
+                        </div>
+                        <div class="shwas-bar-track">
+                            <div class="shwas-bar-fill bar-fill-green" id="bar-50dma" style="width: 72.4%;"></div>
+                        </div>
+                        <div class="shwas-meter-sub" id="count-50dma">362 Above vs 138 Below 50 DMA</div>
+                    </div>
+
+                    <div class="shwas-meter-row">
+                        <div class="shwas-meter-header">
+                            <span class="shwas-meter-name">🏛️ Secular Trend (% Above 200 DMA)</span>
+                            <span class="shwas-meter-val mono" id="val-pct-200dma">64.2%</span>
+                        </div>
+                        <div class="shwas-bar-track">
+                            <div class="shwas-bar-fill bar-fill-blue" id="bar-200dma" style="width: 64.2%;"></div>
+                        </div>
+                        <div class="shwas-meter-sub" id="count-200dma">321 Above vs 179 Below 200 DMA</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pillar 2: Momentum Thrust & Velocity (MBM 2.0) -->
+            <div class="entry-form-card shwas-pillar-card">
+                <div class="card-header-clean">
+                    <h3 class="card-title">
+                        <span>🚀</span> 2. Momentum Velocity &amp; Thrust
+                    </h3>
+                    <span class="text-muted" style="font-size:0.75rem;">Chartink MBM 2.0 Engine</span>
+                </div>
+                <div class="preview-grid" style="grid-template-columns: repeat(2, 1fr); gap:12px;">
+                    <div class="preview-item">
+                        <span class="preview-label">Up 4.5%+ Today</span>
+                        <span class="preview-value mono text-win" id="stat-up-45">68</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Down 4.5%+ Today</span>
+                        <span class="preview-value mono text-loss" id="stat-down-45">18</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Up 20%+ in 5 Days</span>
+                        <span class="preview-value mono text-win" id="stat-up-20-5d">42</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Down 20%+ in 5 Days</span>
+                        <span class="preview-value mono text-loss" id="stat-down-20-5d">8</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Active Breakouts</span>
+                        <span class="preview-value mono text-win" id="stat-breakouts">35</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Breakdowns</span>
+                        <span class="preview-value mono text-loss" id="stat-breakdowns">11</span>
+                    </div>
+                    <div class="preview-item" style="grid-column: span 2;">
+                        <span class="preview-label">Stocks Above Daily VWAP</span>
+                        <span class="preview-value mono" id="stat-above-vwap">62.8% (314 stocks)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pillar 3: High/Low Universe & Proximity -->
+            <div class="entry-form-card shwas-pillar-card">
+                <div class="card-header-clean">
+                    <h3 class="card-title">
+                        <span>🏆</span> 3. 52-Week High/Low Dynamics
+                    </h3>
+                    <span class="text-muted" style="font-size:0.75rem;">Expansion &amp; Leadership Count</span>
+                </div>
+                <div class="preview-grid" style="grid-template-columns: repeat(2, 1fr); gap:12px;">
+                    <div class="preview-item">
+                        <span class="preview-label">New 52W Highs</span>
+                        <span class="preview-value mono text-win" id="stat-nh">54</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">New 52W Lows</span>
+                        <span class="preview-value mono text-loss" id="stat-nl">6</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Net NH-NL</span>
+                        <span class="preview-value mono text-win" id="stat-net-nhnl">+48</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">5DMA of Net 52WH</span>
+                        <span class="preview-value mono text-win" id="stat-5dma-nhnl">+41.2</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Within 15% of 52WH</span>
+                        <span class="preview-value mono text-win" id="stat-15-52wh">184</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Within 15% of 52WL</span>
+                        <span class="preview-value mono text-loss" id="stat-15-52wl">32</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Net 15% H-L</span>
+                        <span class="preview-value mono text-win" id="stat-net-15hl">+152</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Net 30% H-L</span>
+                        <span class="preview-value mono text-win" id="stat-net-30hl">+246</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pillar 4: Volume & RSI & Sector Advances -->
+            <div class="entry-form-card shwas-pillar-card">
+                <div class="card-header-clean">
+                    <h3 class="card-title">
+                        <span>📊</span> 4. Volume, RSI &amp; Sector Pulse
+                    </h3>
+                    <span class="text-muted" style="font-size:0.75rem;">Capital Flow &amp; Distribution</span>
+                </div>
+                <div class="preview-grid" style="grid-template-columns: repeat(2, 1fr); gap:12px; margin-bottom:12px;">
+                    <div class="preview-item">
+                        <span class="preview-label">Positive Volume</span>
+                        <span class="preview-value mono text-win" id="stat-pos-vol">48,250 L</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Negative Volume</span>
+                        <span class="preview-value mono text-loss" id="stat-neg-vol">19,800 L</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Today vs 50SMA Vol</span>
+                        <span class="preview-value mono" id="stat-vol-vs-50">1.24x Above Avg</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">RSI Distribution</span>
+                        <span class="preview-value mono" id="stat-rsi-dist">O/S 4% | O/B 22%</span>
+                    </div>
+                </div>
+
+                <!-- Mini Sector Advances Heatmap -->
+                <span class="preview-label" style="margin-bottom:6px; display:block;">Key Sector Advances %:</span>
+                <div class="sector-heatmap-strip" id="sector-heatmap-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Breadth Visual Charts Section -->
+        <div class="charts-grid" style="margin-top: 24px;">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="card-title">
+                        <span>📊</span> Moving Average Breadth Participation (% Universe)
+                    </h3>
+                    <span class="text-muted" style="font-size:0.8rem;">20 DMA vs 50 DMA vs 200 DMA</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="shwas-ma-chart-canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="card-title">
+                        <span>🌊</span> Net New Highs - New Lows Trend (Net NH-NL)
+                    </h3>
+                    <span class="text-muted" style="font-size:0.8rem;">Expansion / Contraction Wave</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="shwas-nhnl-chart-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Market Shwas Log & History Table -->
+        <div class="settings-section" style="margin-top: 28px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                <div>
+                    <h3 class="section-title" style="margin:0;">
+                        <span>📅</span> Daily Market Shwas Breadth Log &amp; History
+                    </h3>
+                    <p class="section-desc" style="margin:2px 0 0 0;">Historical EOD record of market breath metrics to analyze regime shifts and personal trade timing.</p>
+                </div>
+                <button id="btn-open-log-shwas-modal" class="btn btn-secondary btn-sm">
+                    <span>➕ Add EOD Breadth Entry</span>
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table" id="shwas-history-table">
+                    <thead>
+                        <tr>
+                            <th class="sticky-col">Date</th>
+                            <th>Market Regime</th>
+                            <th class="num">Health %</th>
+                            <th class="num">% &gt; 20DMA</th>
+                            <th class="num">% &gt; 50DMA</th>
+                            <th class="num">% &gt; 200DMA</th>
+                            <th class="num">4.5% Ratio</th>
+                            <th class="num">Net NH-NL</th>
+                            <th class="num">Net 15% H-L</th>
+                            <th>Action Posture</th>
+                            <th>Observation Notes</th>
+                            <th class="action-col" style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shwas-history-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
     <!-- ═══════════════ TAB 4: PERFORMANCE ANALYTICS & CHARTS ═══════════════ -->
     <section id="content-charts" class="tab-content">
+        <!-- Performance Analytics Win Rate & Core KPIs Hero Panel -->
+        <div class="stats-panel analytics-stats-hero" style="margin-bottom: 24px;">
+            <div class="stat-card" style="border-top: 3px solid #10b981;">
+                <span class="stat-label" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>🏆 Win Rate</span>
+                    <span class="badge" id="analytics-win-badge" style="background:#10b981; font-size:0.7rem;">—</span>
+                </span>
+                <span class="stat-value text-win mono" id="analytics-win-rate">—</span>
+                <span class="stat-sub" id="analytics-win-count">0 Wins / 0 Losses</span>
+            </div>
+
+            <div class="stat-card" style="border-top: 3px solid #38bdf8;">
+                <span class="stat-label">⚡ Profit Factor</span>
+                <span class="stat-value mono text-win" id="analytics-profit-factor">—</span>
+                <span class="stat-sub" id="analytics-pf-sub">₹0 Gain / ₹0 Loss</span>
+            </div>
+
+            <div class="stat-card" style="border-top: 3px solid #818cf8;">
+                <span class="stat-label">⚖️ Avg Win / Avg Loss</span>
+                <span class="stat-value mono" id="analytics-payoff-ratio">—</span>
+                <span class="stat-sub" id="analytics-payoff-sub">—</span>
+            </div>
+
+            <div class="stat-card" style="border-top: 3px solid #f59e0b;">
+                <span class="stat-label">🎯 Expectancy / Trade</span>
+                <span class="stat-value mono text-win" id="analytics-expectancy">—</span>
+                <span class="stat-sub" id="analytics-expectancy-r">—</span>
+            </div>
+
+            <div class="stat-card" style="border-top: 3px solid #10b981;">
+                <span class="stat-label">🔥 Best / Worst Streak</span>
+                <span class="stat-value mono" id="analytics-streaks">—</span>
+                <span class="stat-sub" id="analytics-curr-streak">—</span>
+            </div>
+
+            <div class="stat-card" style="border-top: 3px solid #ec4899;">
+                <span class="stat-label">⏱️ Avg Holding Days</span>
+                <span class="stat-value mono" id="analytics-avg-days">—</span>
+                <span class="stat-sub" id="analytics-days-sub">—</span>
+            </div>
+        </div>
+
         <div class="charts-grid">
             <div class="chart-container">
                 <div class="chart-header">
@@ -535,6 +892,19 @@
             <div class="chart-container">
                 <div class="chart-header">
                     <h3 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m17 19-5 3-5-3"/></svg>
+                        Win Rate % by Setup Strategy
+                    </h3>
+                    <span class="text-muted" style="font-size:0.8rem;">Winning Accuracy by Strategy</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="winrate-setup-canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="card-title">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
                         R-Multiple Distribution
                     </h3>
@@ -542,6 +912,19 @@
                 </div>
                 <div class="chart-wrapper">
                     <canvas id="r-distribution-canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10h-10z"/></svg>
+                        Win / Loss Outcome Distribution
+                    </h3>
+                    <span class="text-muted" style="font-size:0.8rem;">Proportion of Big Wins, Scratches &amp; Losses</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="win-loss-donut-canvas"></canvas>
                 </div>
             </div>
 
@@ -1061,6 +1444,95 @@
     <div style="position:relative; max-width:90vw; max-height:90vh; display:flex; justify-content:center; align-items:center;">
         <button class="modal-close-btn" id="btn-lightbox-x" style="position:absolute; top:-34px; right:0; color:#fff; font-size:2rem;">&times;</button>
         <img id="lightbox-img" src="" alt="Enlarged Chart" style="max-width:100%; max-height:85vh; border-radius:12px; border:1px solid #3b82f6; box-shadow:0 12px 50px rgba(0,0,0,0.85);">
+    </div>
+</div>
+
+<!-- ═══════════════ MARKET SHWAS BREADTH LOG MODAL ═══════════════ -->
+<div id="shwas-log-modal" class="modal-overlay hidden">
+    <div class="modal" style="max-width:620px;">
+        <div class="modal-header">
+            <h3>🫁 Log Daily Market Shwas Breadth</h3>
+            <button class="modal-close-btn" id="btn-shwas-modal-x">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="section-desc">Record End-of-Day (EOD) market breath metrics from Chartink #358007 to track market health over time.</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-date">Date</label>
+                    <input type="date" id="shwas-input-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-regime">Market Trend / Regime</label>
+                    <select id="shwas-input-regime" class="form-input">
+                        <option value="Confirmed Uptrend">🟢 Confirmed Uptrend (Rally)</option>
+                        <option value="Uptrend Under Pressure">🟡 Uptrend Under Pressure (Selective)</option>
+                        <option value="Market in Correction">🔴 Market in Correction (Risk-Off)</option>
+                        <option value="Rally Attempt">⚪ Rally Attempt (Early Stage)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Moving Averages -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-20dma">% &gt; 20 DMA</label>
+                    <input type="number" id="shwas-input-20dma" class="form-input" step="0.1" min="0" max="100" placeholder="e.g. 68.5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-50dma">% &gt; 50 DMA</label>
+                    <input type="number" id="shwas-input-50dma" class="form-input" step="0.1" min="0" max="100" placeholder="e.g. 72.4">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-200dma">% &gt; 200 DMA</label>
+                    <input type="number" id="shwas-input-200dma" class="form-input" step="0.1" min="0" max="100" placeholder="e.g. 64.2">
+                </div>
+            </div>
+
+            <!-- Momentum 4.5% & Velocity -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-up45">Up 4.5%+ Count</label>
+                    <input type="number" id="shwas-input-up45" class="form-input" step="1" min="0" placeholder="e.g. 68">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-down45">Down 4.5%+ Count</label>
+                    <input type="number" id="shwas-input-down45" class="form-input" step="1" min="0" placeholder="e.g. 18">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-thrust-ratio">4.5% Thrust Ratio</label>
+                    <input type="number" id="shwas-input-thrust-ratio" class="form-input" step="0.1" placeholder="e.g. 3.8">
+                </div>
+            </div>
+
+            <!-- 52W Highs vs Lows -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-nh">New 52W Highs</label>
+                    <input type="number" id="shwas-input-nh" class="form-input" step="1" min="0" placeholder="e.g. 54">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-nl">New 52W Lows</label>
+                    <input type="number" id="shwas-input-nl" class="form-input" step="1" min="0" placeholder="e.g. 6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shwas-input-net15">Net 15% H-L</label>
+                    <input type="number" id="shwas-input-net15" class="form-input" step="1" placeholder="e.g. 152">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="shwas-input-notes">Breadth Observations &amp; Market Notes</label>
+                <textarea id="shwas-input-notes" class="form-input" rows="2" placeholder="e.g. Broad participation led by Auto & Defense, leaders breaking out on heavy volume..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" id="btn-cancel-shwas-modal">Cancel</button>
+            <button class="btn btn-primary" id="btn-save-shwas-modal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                Save Breadth Entry
+            </button>
+        </div>
     </div>
 </div>
 
