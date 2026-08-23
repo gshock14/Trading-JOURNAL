@@ -2149,3 +2149,28 @@ textarea.form-input {
     display: block;
 }
 
+/* Circular Ring Loading Spinner inside Buttons */
+.btn-loading-ring {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2.2px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    border-top-color: #ffffff;
+    animation: btnRingSpin 0.75s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+@keyframes btnRingSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.btn.is-syncing {
+    opacity: 0.88;
+    cursor: wait !important;
+    pointer-events: none;
+}
+
+

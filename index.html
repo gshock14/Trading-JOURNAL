@@ -202,7 +202,12 @@
                     <div class="form-row">
                         <div class="form-group flex-2">
                             <label class="form-label" for="entry-reason">Setup Strategy</label>
-                            <select id="entry-reason" class="form-input"></select>
+                            <div style="display:flex; gap:8px;">
+                                <select id="entry-reason" class="form-input" style="flex:1;"></select>
+                                <button type="button" id="btn-open-setup-modal" class="btn btn-secondary btn-sm" title="Add, edit or manage setups" style="padding:0 14px; height:42px; font-size:0.85rem; font-weight:700; white-space:nowrap;">
+                                    ➕ New Setup
+                                </button>
+                            </div>
                             <input type="text" id="entry-reason-custom" class="form-input mt-sm hidden" placeholder="Enter custom setup name...">
                         </div>
                         <div class="form-group">
@@ -599,8 +604,138 @@
             </div>
         </div>
 
+        <!-- ═══════════════ FII / DII INSTITUTIONAL BUYING & SELLING VOLUME (CASH SEGMENT ONLY) ═══════════════ -->
+        <div class="fii-dii-panel entry-form-card" style="margin-top: 24px; padding: 22px; border-color: var(--border-focus);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div>
+                    <h3 class="card-title" style="margin:0; font-size:1.08rem; display:flex; align-items:center; gap:8px;">
+                        <span>🏛️</span> FII &amp; DII Institutional Cash Market Activity (₹ in Crores)
+                    </h3>
+                    <p class="section-desc" style="margin:2px 0 0 0;">Provisional equity cash market (CM) flow across NSE &amp; BSE only. Excludes F&amp;O derivatives &amp; holidays.</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span id="fii-dii-sentiment-badge" class="badge" style="background:#10b981; font-size:0.8rem; padding:6px 12px; font-weight:700;">
+                        🟢 Strong Institutional Inflow
+                    </span>
+                    <button id="btn-sync-nse-fiidii" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:7px;" title="Fetch official provisional cash segment trading activity from NSE India for last active trading day">
+                        <span class="btn-spinner-slot">⚡</span>
+                        <span class="btn-text-slot">Fetch Live NSE Cash Data</span>
+                    </button>
+                    <a href="https://www.nseindia.com/reports/fii-dii" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="Open official NSE India FII/DII Cash Trading Activity Report">
+                        <span>🏛️ NSE Official ↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3 Main Institutional Hero KPI Cards -->
+            <div class="fii-dii-cards-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+                
+                <!-- FII Card -->
+                <div class="stat-card" style="border-top:3px solid #38bdf8; background:var(--bg-card); padding:16px; border-radius:var(--radius-md);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="stat-label" style="font-weight:700; color:var(--text-main);">🏛️ FII / FPI Cash Flow</span>
+                        <span class="badge" id="fii-flow-badge" style="background:rgba(56, 189, 248, 0.2); color:#38bdf8; font-size:0.7rem;">Cash Segment</span>
+                    </div>
+                    <div class="stat-value mono text-win" id="fii-net-val" style="font-size:1.45rem; font-weight:800; margin-bottom:6px;">
+                        +₹2,235.40 Cr
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub); border-top:1px solid var(--border-card); padding-top:6px;">
+                        <span>Cash Buy: <strong class="mono" id="fii-buy-val">₹12,450.60 Cr</strong></span>
+                        <span>Cash Sell: <strong class="mono" id="fii-sell-val">₹10,215.20 Cr</strong></span>
+                    </div>
+                </div>
+
+                <!-- DII Card -->
+                <div class="stat-card" style="border-top:3px solid #10b981; background:var(--bg-card); padding:16px; border-radius:var(--radius-md);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="stat-label" style="font-weight:700; color:var(--text-main);">🏢 DII Cash Flow</span>
+                        <span class="badge" id="dii-flow-badge" style="background:rgba(16, 185, 129, 0.2); color:#10b981; font-size:0.7rem;">Cash Segment</span>
+                    </div>
+                    <div class="stat-value mono text-win" id="dii-net-val" style="font-size:1.45rem; font-weight:800; margin-bottom:6px;">
+                        +₹2,560.40 Cr
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub); border-top:1px solid var(--border-card); padding-top:6px;">
+                        <span>Cash Buy: <strong class="mono" id="dii-buy-val">₹14,180.50 Cr</strong></span>
+                        <span>Cash Sell: <strong class="mono" id="dii-sell-val">₹11,620.10 Cr</strong></span>
+                    </div>
+                </div>
+
+                <!-- Combined Total Net Card -->
+                <div class="stat-card" style="border-top:3px solid #f59e0b; background:var(--bg-card); padding:16px; border-radius:var(--radius-md);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="stat-label" style="font-weight:700; color:var(--text-main);">⚖️ Combined Cash Net (FII + DII)</span>
+                        <span class="badge" id="combined-flow-badge" style="background:rgba(245, 158, 11, 0.2); color:#f59e0b; font-size:0.7rem;">Cash Net</span>
+                    </div>
+                    <div class="stat-value mono text-win" id="combined-net-val" style="font-size:1.45rem; font-weight:800; margin-bottom:6px;">
+                        +₹4,795.80 Cr
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-sub); border-top:1px solid var(--border-card); padding-top:6px;">
+                        <span>Total Cash Buy: <strong class="mono" id="total-inst-buy">₹26,631.10 Cr</strong></span>
+                        <span>Total Cash Sell: <strong class="mono" id="total-inst-sell">₹21,835.30 Cr</strong></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FII/DII Chart & Trend Table -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:18px; margin-top:20px;">
+                <div class="chart-container" style="margin:0; background:var(--bg-card);">
+                    <div class="chart-header" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <h4 class="card-title" id="shwas-fii-dii-chart-title" style="font-size:0.92rem; margin:0;">
+                            <span>📊</span> FII vs DII Daily Cash Net Flow (₹ Crores)
+                        </h4>
+                        <span class="text-muted" id="shwas-fii-dii-chart-sub" style="font-size:0.75rem;">Trading Sessions (₹ Cr)</span>
+                    </div>
+                    <div class="chart-wrapper" style="height:220px;">
+                        <canvas id="shwas-fii-dii-chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-card); border-radius:var(--radius-md); border:1px solid var(--border-card); padding:14px; overflow-x:auto;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h4 class="card-title" style="font-size:0.92rem; margin:0;">
+                                <span>📋</span> Recent Cash Flow Activity
+                            </h4>
+                            <span class="text-muted" style="font-size:0.75rem;">(₹ in Crores)</span>
+                        </div>
+
+                        <!-- Daily / Weekly / Monthly Switcher -->
+                        <div class="pill-group fii-dii-timeframe-pills" style="display:flex; gap:4px; background:var(--bg-sub); padding:3px; border-radius:6px; border:1px solid var(--border-card);">
+                            <button class="btn-timeframe btn-fii-timeframe active" data-timeframe="daily" style="padding:4px 10px; font-size:0.75rem; border:none; border-radius:4px; cursor:pointer; font-weight:600; background:var(--accent-primary); color:#ffffff; transition:all 0.15s ease;">
+                                📅 Daily
+                            </button>
+                            <button class="btn-timeframe btn-fii-timeframe" data-timeframe="weekly" style="padding:4px 10px; font-size:0.75rem; border:none; border-radius:4px; cursor:pointer; font-weight:600; background:transparent; color:var(--text-sub); transition:all 0.15s ease;">
+                                🗓️ Weekly
+                            </button>
+                            <button class="btn-timeframe btn-fii-timeframe" data-timeframe="monthly" style="padding:4px 10px; font-size:0.75rem; border:none; border-radius:4px; cursor:pointer; font-weight:600; background:transparent; color:var(--text-sub); transition:all 0.15s ease;">
+                                📆 Monthly
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="data-table" style="font-size:0.82rem;" id="fii-dii-mini-table">
+                        <thead>
+                            <tr>
+                                <th id="th-fii-dii-period">Trading Date</th>
+                                <th class="num">FII Buy</th>
+                                <th class="num">FII Sell</th>
+                                <th class="num">FII Net (₹ Cr)</th>
+                                <th class="num">DII Buy</th>
+                                <th class="num">DII Sell</th>
+                                <th class="num">DII Net (₹ Cr)</th>
+                                <th class="num">Combined (₹ Cr)</th>
+                                <th>Institutional Bias</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fii-dii-mini-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- 4 Breadth Pillars Grid (Matching Chartink 358007) -->
-        <div class="shwas-pillars-grid">
+        <div class="shwas-pillars-grid" style="margin-top: 24px;">
             
             <!-- Pillar 1: Moving Average Participation -->
             <div class="entry-form-card shwas-pillar-card">
@@ -814,6 +949,9 @@
                             <th class="sticky-col">Date</th>
                             <th>Market Regime</th>
                             <th class="num">Health %</th>
+                            <th class="num">FII Net (₹ Cr)</th>
+                            <th class="num">DII Net (₹ Cr)</th>
+                            <th class="num">Combined (₹ Cr)</th>
                             <th class="num">% &gt; 20DMA</th>
                             <th class="num">% &gt; 50DMA</th>
                             <th class="num">% &gt; 200DMA</th>
@@ -1207,6 +1345,214 @@
         </div>
     </section>
 
+</div> <!-- End of .app-layout / .container -->
+
+<!-- ═══════════════ SETUP STRATEGY STUDIO & MANAGER MODAL ═══════════════ -->
+<div id="setup-manager-modal" class="modal-overlay hidden">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h3 style="display:flex; align-items:center; gap:8px;">
+                <span>🎯 Setup Strategy Studio &amp; Manager</span>
+            </h3>
+            <button class="modal-close-btn" id="btn-setup-modal-x">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 24px;">
+            <!-- Top Add Section -->
+            <div class="preview-card" style="margin-bottom: 20px; background: var(--bg-elevated); border: 1px solid var(--border-focus); padding: 18px;">
+                <h4 class="card-title" style="color: var(--accent-color); margin-bottom: 12px; font-size: 0.96rem;">
+                    ➕ Create New Strategy
+                </h4>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <div style="flex: 2; min-width: 220px;">
+                        <input type="text" id="new-setup-name-input" class="form-input" placeholder="e.g. High Tight Flag, Cup &amp; Handle, 20 EMA Pullback...">
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btn-save-new-setup" style="white-space:nowrap; padding: 0 20px;">
+                        ➕ Add &amp; Select Strategy
+                    </button>
+                </div>
+                <p class="form-hint mt-xs" style="font-size:0.78rem; color:var(--text-sub);">
+                    ✨ New setups will be saved to your permanent library and available in all trade entries, edit dialogs, and performance charts.
+                </p>
+            </div>
+
+            <!-- Existing Setups Management & Editing Section -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                    <h4 class="card-title" style="margin-bottom: 0; font-size: 0.95rem;">
+                        📋 Manage &amp; Edit Existing Setup Strategies (<span id="setup-count-badge">0</span>)
+                    </h4>
+                    <input type="text" id="setup-search-filter" class="form-input" placeholder="🔍 Filter strategies..." style="width: 200px; height: 32px; font-size: 0.82rem; padding: 4px 10px;">
+                </div>
+
+                <div id="setup-manager-list" class="setup-manager-grid" style="display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto; padding-right: 4px;">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <div class="modal-footer" style="margin-top:22px; padding-top:14px; display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-setup-modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ EDIT SINGLE SETUP STRATEGY RENAME MODAL ═══════════════ -->
+<div id="edit-single-setup-modal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3>✏️ Rename Setup Strategy</h3>
+            <button class="modal-close-btn" id="btn-edit-single-setup-x">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-single-setup-old-name">
+            <div class="form-group">
+                <label class="form-label" for="edit-single-setup-new-name">Strategy Name</label>
+                <input type="text" id="edit-single-setup-new-name" class="form-input" required placeholder="Updated strategy name...">
+                <p class="form-hint mt-xs" style="font-size:0.78rem; color:var(--text-sub);">
+                    ⚠️ Renaming this strategy will automatically update all open and closed trades that use it!
+                </p>
+            </div>
+            <div class="modal-footer" style="margin-top:20px; padding-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-edit-single-setup">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-save-edit-single-setup">💾 Save &amp; Update Trades</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ EDIT OPEN TRADE MODAL ═══════════════ -->
+<div id="edit-trade-modal" class="modal-overlay hidden">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h3 id="edit-trade-modal-title">✏️ Edit Open Trade Details</h3>
+            <button class="modal-close-btn" id="btn-edit-trade-modal-x">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="edit-trade-form">
+                <input type="hidden" id="edit-trade-id">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-stock">Stock / Symbol (NSE)</label>
+                        <input type="text" id="edit-stock" class="form-input" required uppercase style="text-transform:uppercase;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-direction">Direction</label>
+                        <select id="edit-direction" class="form-input">
+                            <option value="LONG">🟢 LONG (Buy)</option>
+                            <option value="SHORT">🔴 SHORT (Sell)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-buy-date">Initial Entry Date</label>
+                        <input type="date" id="edit-buy-date" class="form-input" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-buy-price">Entry Price (₹)</label>
+                        <input type="number" id="edit-buy-price" class="form-input" step="0.05" min="0.05" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-qty">Initial Shares / Quantity</label>
+                        <input type="number" id="edit-qty" class="form-input" step="1" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-stoploss">Stoploss Price (₹)</label>
+                        <input type="number" id="edit-stoploss" class="form-input" step="0.05" min="0.05" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-setup">Setup / Strategy</label>
+                        <select id="edit-setup" class="form-input"></select>
+                        <input type="text" id="edit-setup-custom" class="form-input mt-sm hidden" placeholder="Type custom setup name...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-market-regime">Market Trend / Regime</label>
+                        <select id="edit-market-regime" class="form-input">
+                            <option value="Confirmed Uptrend">🟢 Confirmed Uptrend (Full Risk)</option>
+                            <option value="Uptrend Under Pressure">🟡 Uptrend Under Pressure (Half Risk)</option>
+                            <option value="Market in Correction">🔴 Market in Correction (Selective/Low Risk)</option>
+                            <option value="Rally Attempt">⚡ Rally Attempt</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit-cmp">Current Market Price / CMP (₹)</label>
+                        <input type="number" id="edit-cmp" class="form-input" step="0.05" min="0.05">
+                    </div>
+                </div>
+
+                <!-- Pre-Trade Checklist in Edit Modal -->
+                <div class="checklist-container" style="margin-top: 10px;">
+                    <label class="form-label mb-sm">Pre-Trade Discipline Checklist</label>
+                    <div class="checklist-grid">
+                        <label class="checklist-item">
+                            <input type="checkbox" id="edit-chk-weekly">
+                            <span>Weekly Chart in Uptrend</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="edit-chk-index20">
+                            <span>Index Above 20 DMA</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="edit-chk-trend">
+                            <span>Sector &amp; Market in sync</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="edit-chk-stop">
+                            <span>Stoploss based on technical structure</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="edit-chk-risk">
+                            <span>Risk ≤ 1.5% of total portfolio</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="edit-chk-catalyst">
+                            <span>Volume expansion / Catalyst present</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="edit-notes">Trade Hypothesis &amp; Notes</label>
+                    <textarea id="edit-notes" class="form-input" rows="2" placeholder="Rationale, trigger candle, sector theme..."></textarea>
+                </div>
+
+                <!-- Live Recalculated Parameters Preview -->
+                <div class="preview-card" style="margin-top: 12px; background: var(--bg-elevated); border-color: var(--border-focus);">
+                    <h4 class="card-title" style="margin-bottom: 8px; font-size: 0.92rem; color: var(--accent-color);">
+                        ⚡ Updated Parameters Preview
+                    </h4>
+                    <div class="preview-grid">
+                        <div class="preview-item">
+                            <span class="preview-label">Position Amount</span>
+                            <span class="preview-value mono" id="edit-preview-amount">—</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Stoploss %</span>
+                            <span class="preview-value mono text-loss" id="edit-preview-sl-pct">—</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">1R Risk Amount</span>
+                            <span class="preview-value mono" id="edit-preview-risk-amount">—</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">1R Target</span>
+                            <span class="preview-value mono text-win" id="edit-preview-target1">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 18px; padding-top: 14px; display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-edit-trade">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-edit-trade">💾 Save Trade Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <!-- ═══════════════ SCALE IN / ADD SHARES (PYRAMID) MODAL ═══════════════ -->
@@ -1518,6 +1864,39 @@
                 <div class="form-group">
                     <label class="form-label" for="shwas-input-net15">Net 15% H-L</label>
                     <input type="number" id="shwas-input-net15" class="form-input" step="1" placeholder="e.g. 152">
+                </div>
+            </div>
+
+            <!-- FII & DII Cash Flow Volume in Crores -->
+            <div style="background:var(--bg-input); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-card); margin-bottom:14px;">
+                <label class="form-label mb-xs" style="font-weight:700; color:var(--text-main);">🏛️ FII &amp; DII Institutional Cash Flow (₹ in Crores)</label>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="shwas-input-fii-net">FII Net (₹ Cr)</label>
+                        <input type="number" id="shwas-input-fii-net" class="form-input" step="0.01" placeholder="e.g. 2235.40 (or -1500)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="shwas-input-dii-net">DII Net (₹ Cr)</label>
+                        <input type="number" id="shwas-input-dii-net" class="form-input" step="0.01" placeholder="e.g. 2560.40">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <div class="form-group">
+                        <label class="form-label" for="shwas-input-fii-buy" style="font-size:0.75rem;">FII Buy (₹ Cr)</label>
+                        <input type="number" id="shwas-input-fii-buy" class="form-input" step="0.01" placeholder="e.g. 12450.60">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="shwas-input-fii-sell" style="font-size:0.75rem;">FII Sell (₹ Cr)</label>
+                        <input type="number" id="shwas-input-fii-sell" class="form-input" step="0.01" placeholder="e.g. 10215.20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="shwas-input-dii-buy" style="font-size:0.75rem;">DII Buy (₹ Cr)</label>
+                        <input type="number" id="shwas-input-dii-buy" class="form-input" step="0.01" placeholder="e.g. 14180.50">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="shwas-input-dii-sell" style="font-size:0.75rem;">DII Sell (₹ Cr)</label>
+                        <input type="number" id="shwas-input-dii-sell" class="form-input" step="0.01" placeholder="e.g. 11620.10">
+                    </div>
                 </div>
             </div>
 
